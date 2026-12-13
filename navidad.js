@@ -1,9 +1,12 @@
 /* Decoración navideña de Kosmeto. Se muestra sola del 1 de diciembre al 6 de enero. */
 
-// Promociones de temporada. Mientras la lista esté vacía, la sección no aparece.
-// antes: opcional (precio tachado). hasta: último día de vigencia (AAAA-MM-DD); al pasar, la promo se oculta sola.
-// Ejemplo: { titulo: 'Nombre de la promo', antes: '$00', ahora: '$00', desc: 'Qué incluye.', hasta: '2026-12-31' },
+// Promociones de temporada, en el orden en que aparecen. Con la lista vacía, el recuadro no se muestra.
+// hasta: opcional, último día de vigencia (AAAA-MM-DD); al pasar, la promo se oculta sola.
 const PROMOS = [
+  { nombre: 'Hollywood Glow', incluye: 'Hollywood Peeling + Hidratación facial', precio: '$45', img: 'hollywood-glow', desc: 'Piel luminosa, poros más refinados y efecto glow.' },
+  { nombre: 'Diamond Glow', incluye: 'Dermaplaning + Hidratación facial', precio: '$35', img: 'diamond-glow', desc: 'Piel suave, uniforme y radiante.' },
+  { nombre: 'Christmas Glow', incluye: 'Limpieza facial profunda + Mascarilla revitalizante', precio: '$30', img: 'christmas-glow', desc: 'Piel fresca, purificada y revitalizada.' },
+  { nombre: 'Luxury Glow', incluye: 'Skinbooster + Limpieza facial', precio: '$50', img: 'luxury-glow', desc: 'Hidratación profunda, mayor elasticidad y luminosidad.' },
 ];
 
 (() => {
@@ -17,7 +20,7 @@ const PROMOS = [
 
   const estilos = document.createElement('style');
   estilos.textContent = `
-    .nv-guirnalda { position: absolute; left: 0; width: 100%; height: 64px; pointer-events: none; transition: opacity .4s ease; }
+    .nv-guirnalda { position: absolute; left: 0; width: 100%; height: 64px; overflow: hidden; pointer-events: none; transition: opacity .4s ease; }
     .nv-guirnalda canvas { display: block; width: 100%; height: 100%; }
     .nv-luz { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #FFF3C4; box-shadow: 0 0 6px 2px rgba(255, 205, 96, .85); animation: nvLuz 2.6s ease-in-out infinite; }
     @keyframes nvLuz { 50% { opacity: .25; } }
@@ -29,7 +32,15 @@ const PROMOS = [
     .nv-colgante i { width: 1px; background: linear-gradient(#A8843F, #E6CF8B); }
     @keyframes nvVaiven { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
     @media (min-width: 1024px) { .nv-colgante { display: flex; } }
-    @media (prefers-reduced-motion: reduce) { .nv-luz, .nv-colgante { animation: none; } }`;
+    .nv-marco { position: relative; border-radius: 2rem; border: 2px solid #C5A059; background: radial-gradient(120% 70% at 50% 0%, #7A1830 0%, #54101F 48%, #38091A 100%); box-shadow: 0 40px 80px -36px rgba(84,16,31,.7); }
+    .nv-marco::before { content: ''; position: absolute; inset: 12px; border: 1px solid rgba(230,207,139,.4); border-radius: 1.5rem; pointer-events: none; }
+    .nv-marco > .nv-guirnalda { top: -16px; left: -1.5%; width: 103%; }
+    .nv-foco { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #FFF0BF; box-shadow: 0 0 10px 3px rgba(255,200,90,.9), 0 0 24px 8px rgba(255,190,80,.35); animation: nvLuz 2.4s ease-in-out infinite; pointer-events: none; }
+    .nv-lazo { position: absolute; top: -34px; left: 50%; width: 132px; margin-left: -66px; filter: drop-shadow(0 8px 8px rgba(43,38,32,.35)); pointer-events: none; }
+    .nv-oro { background: linear-gradient(180deg, #FFF1C9, #E6CF8B 45%, #C5A059); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .nv-foto { overflow: hidden; border-radius: 50%; border: 3px solid #D9B869; }
+    .nv-foto img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.07); }
+    @media (prefers-reduced-motion: reduce) { .nv-luz, .nv-foco, .nv-colgante { animation: none; } }`;
   document.head.append(estilos);
 
   // Guirnalda de pino con esferas y luces, dibujada al ancho de su contenedor
@@ -95,7 +106,8 @@ const PROMOS = [
   pie.style.paddingTop = '6.5rem';
   ponerGuirnalda(pie, 'top:-8px');
   redibujar();
-  window.addEventListener('resize', redibujar);
+  const alCambiarAncho = new ResizeObserver(redibujar);
+  guirnaldas.forEach((g) => alCambiarAncho.observe(g.caja));
 
   // Portada: saludo y esferas colgantes (solo en pantallas grandes)
   const portada = document.getElementById('inicio');
@@ -116,32 +128,87 @@ const PROMOS = [
   pie.querySelector('.h-px').insertAdjacentHTML('beforebegin',
     '<p class="font-serif text-2xl italic text-gold-light">Te deseamos una feliz Navidad y un próspero Año Nuevo</p>');
 
-  // Promociones vigentes, antes de los tratamientos
+  // Promociones vigentes: recuadro iluminado antes de los tratamientos
   const vigentes = PROMOS.filter((p) => !p.hasta || hoy <= new Date(`${p.hasta}T23:59:59`));
   if (vigentes.length) {
     const fecha = (f) => new Date(`${f}T12:00:00`).toLocaleDateString('es-EC', { day: 'numeric', month: 'long' });
     document.getElementById('tratamientos').insertAdjacentHTML('beforebegin', `
-      <section id="promociones" class="bg-[#FBF6EC] py-20 lg:py-28">
-        <div class="mx-auto max-w-7xl px-5 lg:px-8">
-          <div class="mx-auto max-w-2xl text-center">
-            <p class="divider text-xs font-semibold uppercase tracking-[0.4em]">Navidad</p>
-            <h2 class="mt-5 font-serif text-4xl font-medium text-ink sm:text-5xl">Promociones de temporada</h2>
+      <section id="promociones" class="bg-cream px-4 pb-16 pt-20 sm:px-6 lg:pb-20 lg:pt-28">
+        <div class="nv-marco mx-auto max-w-6xl px-4 pb-12 min-[360px]:px-6 pt-20 sm:px-10 lg:px-14 lg:pb-16 lg:pt-24">
+          <svg class="nv-lazo" viewBox="0 0 132 110" aria-hidden="true">
+            <defs><linearGradient id="nvOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1C9"/><stop offset=".45" stop-color="#D4AF37"/><stop offset="1" stop-color="#94702C"/></linearGradient></defs>
+            <g fill="url(#nvOro)" stroke="#8A6A2E" stroke-width=".8" stroke-linejoin="round">
+              <path d="M62 42 C52 62 42 78 26 100 L42 97 L50 108 C60 84 66 64 69 46 Z"/>
+              <path d="M70 42 C80 62 90 78 106 100 L90 97 L82 108 C72 84 66 64 63 46 Z"/>
+              <path d="M64 38 C46 8 14 2 6 16 C0 30 10 58 24 58 C40 58 54 48 64 42 Z"/>
+              <path d="M68 38 C86 8 118 2 126 16 C132 30 122 58 108 58 C92 58 78 48 68 42 Z"/>
+              <rect x="55" y="29" width="22" height="23" rx="7"/>
+            </g>
+            <g fill="none" stroke="#8A6A2E" stroke-opacity=".55" stroke-linecap="round"><path d="M56 38 C42 26 28 22 18 26M56 43 C44 42 34 44 26 50M76 38 C90 26 104 22 114 26M76 43 C88 42 98 44 106 50"/></g>
+          </svg>
+          <div class="relative text-center">
+            <p class="font-serif text-xl italic leading-snug text-[#F6E7CF] sm:text-2xl">Esta Navidad, regálate belleza, bienestar y confianza</p>
+            <h2 class="mt-4 font-serif text-5xl font-semibold leading-none sm:text-6xl lg:text-7xl"><span class="nv-oro">Christmas Glow</span>
+              <span class="mt-3 block font-sans text-sm font-medium uppercase tracking-[0.5em] text-gold-light sm:text-base">Collection</span></h2>
           </div>
-          <div class="mt-12 flex flex-wrap justify-center gap-6">
-            ${vigentes.map((p) => `
-              <article class="card flex w-full flex-col rounded-3xl border border-gold/40 bg-white p-8 shadow-soft sm:w-[22rem]">
-                <h3 class="font-serif text-2xl font-medium leading-snug text-ink">${p.titulo}</h3>
-                <p class="mt-4 flex-1 text-sm leading-relaxed text-ink/65">${p.desc}</p>
-                <p class="mt-6 font-serif text-4xl text-[#8E1B2E]">${p.antes ? `<s class="mr-2 text-2xl text-ink/40">${p.antes}</s>` : ''}${p.ahora}<span class="font-sans text-sm text-ink/50"> USD</span></p>
-                ${p.hasta ? `<p class="mt-1 text-[11px] uppercase tracking-widest text-ink/50">Válido hasta el ${fecha(p.hasta)}</p>` : ''}
-                <a href="${waLink(`Hola Kosmeto, me interesa la promoción de Navidad: ${p.titulo}.`)}" target="_blank" rel="noopener" class="btn-gold mt-6 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
-                  <svg class="h-4 w-4"><use href="#i-whatsapp"/></svg> Quiero esta promo
-                </a>
-              </article>`).join('')}
+          <div class="relative mt-10 grid gap-6 lg:mt-14 lg:grid-cols-[19rem_1fr] lg:gap-10">
+            <img src="img/navidad/portada.jpg" alt="Mujer con piel luminosa junto a un regalo de Navidad" class="h-72 w-full rounded-3xl border border-gold/60 object-cover object-[50%_18%] lg:h-0 lg:min-h-full lg:object-[50%_60%]" loading="lazy" />
+            <ul class="space-y-4">
+              ${vigentes.map((p) => `
+                <li class="grid grid-cols-[4.5rem_1fr] items-center gap-x-3 min-[360px]:grid-cols-[5.5rem_1fr] min-[360px]:gap-x-4 gap-y-4 rounded-3xl border border-gold/50 bg-[#FFFAF1] p-4 sm:grid-cols-[6.5rem_1fr_auto] sm:gap-x-6 sm:p-5">
+                  <div class="nv-foto h-[4.5rem] w-[4.5rem] min-[360px]:h-[5.5rem] min-[360px]:w-[5.5rem] sm:h-[6.5rem] sm:w-[6.5rem]"><img src="img/navidad/${p.img}.jpg" alt="" loading="lazy" /></div>
+                  <div>
+                    <h3 class="font-serif text-xl font-semibold uppercase min-[360px]:text-2xl leading-none tracking-wide text-[#6B1226]">${p.nombre}</h3>
+                    <p class="mt-2 text-sm font-semibold leading-snug text-ink">${p.incluye}</p>
+                    <p class="mt-1 text-sm leading-snug text-ink/70">${p.desc}</p>
+                    ${p.hasta ? `<p class="mt-1 text-xs text-ink/60">Válido hasta el ${fecha(p.hasta)}</p>` : ''}
+                  </div>
+                  <div class="col-span-2 flex items-center justify-between gap-4 sm:col-span-1 sm:flex-col sm:items-stretch sm:gap-3">
+                    <p class="rounded-full border-2 border-[#D9B869] bg-[#6B1226] px-5 py-1 text-center font-serif text-3xl font-semibold text-white" aria-label="${p.precio} dólares">${p.precio}</p>
+                    <a href="${waLink(`Hola Kosmeto, me interesa la promoción de Navidad ${p.nombre} (${p.incluye}) de ${p.precio}.`)}" target="_blank" rel="noopener" aria-label="Agendar ${p.nombre} por WhatsApp" class="btn-gold inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white">
+                      <svg class="h-4 w-4"><use href="#i-whatsapp"/></svg> Agendar
+                    </a>
+                  </div>
+                </li>`).join('')}
+            </ul>
           </div>
         </div>
       </section>`);
+
+    const marco = document.querySelector('.nv-marco');
+    ponerGuirnalda(marco);
+    alCambiarAncho.observe(guirnaldas[guirnaldas.length - 1].caja);
+    marco.append(marco.querySelector('.nv-lazo'));
+
+    // Focos encendidos a lo largo de los lados y la base del recuadro
+    const focos = document.createElement('div');
+    focos.setAttribute('aria-hidden', 'true');
+    marco.append(focos);
+    const ponerFocos = () => {
+      const w = marco.offsetWidth, h = marco.offsetHeight, curva = 34, puntos = [];
+      const repartir = (largo, punto) => {
+        const total = Math.round(largo / 58);
+        for (let i = 0; i <= total; i++) puntos.push(punto(largo * i / total));
+      };
+      const alto = h - 90 - curva;
+      repartir(alto, (d) => [-1, 90 + d]);
+      repartir(w - curva * 2, (d) => [curva + d, h - 3]);
+      repartir(alto, (d) => [w - 3, 90 + d]);
+      focos.innerHTML = puntos.map(([x, y], i) => `<span class="nv-foco" style="left:${x}px;top:${y}px;animation-delay:${-(i % 3) * .8}s"></span>`).join('');
+    };
+    new ResizeObserver(ponerFocos).observe(marco);
+
+    // Accesos a las promociones desde la portada y el menú del celular
+    contenido.querySelector('p').insertAdjacentHTML('beforeend',
+      ' <a href="#promociones" class="block w-fit border-b sm:ml-2 sm:inline-block border-[#8E1B2E]/40 py-1 align-middle font-sans text-xs font-semibold not-italic tracking-wide transition hover:border-[#8E1B2E]">Ver promociones de Navidad</a>');
+    const enlace = document.querySelector('#mobileMenu a[href="#tratamientos"]').parentElement.cloneNode(true);
+    enlace.firstElementChild.href = '#promociones';
+    enlace.firstElementChild.textContent = 'Promociones de Navidad';
+    enlace.firstElementChild.classList.add('text-[#8E1B2E]');
+    enlace.firstElementChild.addEventListener('click', () => toggleMenu(false));
+    document.querySelector('#mobileMenu li').after(enlace);
   }
+  redibujar();
 
   // Nieve dorada
   if (sinMovimiento) return;
