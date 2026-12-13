@@ -152,7 +152,7 @@ const PROMOS = [
               <span class="mt-3 block font-sans text-sm font-medium uppercase tracking-[0.5em] text-gold-light sm:text-base">Collection</span></h2>
           </div>
           <div class="relative mt-10 grid gap-6 lg:mt-14 lg:grid-cols-[19rem_1fr] lg:gap-10">
-            <img src="img/navidad/portada.jpg" alt="Mujer con piel luminosa junto a un regalo de Navidad" class="h-72 w-full rounded-3xl border border-gold/60 object-cover object-[50%_18%] lg:h-0 lg:min-h-full lg:object-[50%_60%]" loading="lazy" />
+            <img src="img/navidad/portada.jpg" alt="Mujer con piel luminosa junto a un regalo de Navidad" class="h-72 w-full rounded-3xl border border-gold/60 object-cover object-[50%_18%] sm:h-[32rem] sm:object-[50%_6%] lg:h-0 lg:min-h-full lg:object-[50%_60%]" loading="lazy" />
             <ul class="space-y-4">
               ${vigentes.map((p) => `
                 <li class="grid grid-cols-[4.5rem_1fr] items-center gap-x-3 min-[360px]:grid-cols-[5.5rem_1fr] min-[360px]:gap-x-4 gap-y-4 rounded-3xl border border-gold/50 bg-[#FFFAF1] p-4 sm:grid-cols-[6.5rem_1fr_auto] sm:gap-x-6 sm:p-5">
